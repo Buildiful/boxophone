@@ -1,75 +1,70 @@
 # Boxophone — Browser Musical Instrument Studio
 
-**Boxophone by Buildiful®** is a free, ad-free, open-source musical instrument app that runs in your browser. It brings the essentials of the Raspberry Pi Boxophone experience to computers, tablets, and phones.
+Version 1.0.1
 
-**Live functionality:** Grand Piano (Violin and Alto Saxophone are displayed but disabled until their timbres are ready), dynamic MIDI velocity, mouse/touch/computer-keyboard input, Web MIDI input with independently transposed first and second controllers (plus additional class-compliant devices), sustain, volume, a small practice challenge, demo playback, note recording and Standard MIDI File export.
+**Boxophone by Buildiful®** is a free, ad-free, open-source musical instrument app for computers, tablets and phones. It brings the essentials of the Raspberry Pi Boxophone experience to the browser.
 
-No account, install, package manager, server, API key, remote sound library, or audio upload is needed. Synthesis is local Web Audio; exported files are generated locally.
+Grand Piano supports polyphonic computer-keyboard, mouse, touch and class-compliant USB MIDI input, volume and sustain, demo playback, practice, recording and Standard MIDI File export. Violin and Alto Saxophone are displayed but remain disabled until their timbres are ready.
+
+Sound is synthesized locally using Web Audio; no microphone input, remote sound library, account, install or audio upload is required. MIDI recordings and exports are generated locally.
 
 ## Quick start
 
-Open `index.html` to use keyboard, mouse, or touch inputs (Google Analytics will not load from a local `file://` URL). For USB MIDI, use a secure origin (GitHub Pages over HTTPS, or `http://localhost`). For local preview, from the extracted folder run:
+Open `index.html` for keyboard, mouse or touch. For USB MIDI, open the published HTTPS site or serve the repository root locally:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/`. For the best USB MIDI experience, use the current desktop Chrome or Edge and click **Connect MIDI**, then allow permission. Safari supports the other inputs but does not natively support Web MIDI. USB MIDI is not guaranteed on mobile browsers. Connect devices **to the computer or compatible device hosting the browser**, not to the hosting server.
-
-## USB MIDI controllers
-
-The MIDI section assigns the first connected controller as **Low** and the second as **High**. The default ranges are C3 and C5, respectively, matching the common factory C3 start of the nanoKEY2. Adjust the two ranges to suit the connected keyboards. **Swap low / high controllers** reverses the assignments. Each incoming note retains its original MIDI note number for reliable note-off even when octaves are changed. Korg's physical OCT buttons shift the MIDI notes independently of this app, so either approach works.
-
-Use **Independent octave ranges** to turn this transpose mapping on or off. With independent ranges off, the app plays each incoming MIDI note at its original pitch.
-
-**Note:** These settings are for note ranges, not channel/port routing. You can also use one nanoKEY2 or other class-compliant USB MIDI controllers. The first two inputs get configurable octave assignments; further MIDI keyboards use their original pitches. No System Exclusive permissions are requested.
+Visit `http://localhost:8000/`. Use current desktop Chrome or Edge for Web MIDI and grant permission after clicking **Connect MIDI**. Safari supports other inputs but does not natively support Web MIDI; mobile MIDI support varies. Connect controllers to the device running the browser.
 
 ## Computer keyboard
 
-- Press number keys `1`–`7` (or the numeric keypad) to choose the octave. For example, `4` selects octave 4.
-- Press `A`, `B`, `C`, `D`, `E`, `F`, or `G` to play that natural note at the chosen octave. For example, `4` then `C` plays C4, while `4` then `A` plays A4. Hold a letter to sustain its note and release it to stop.
-- Press `[` and `]` to step down or up one octave. Hold `Space` for sustain, or use the on-screen Sustain toggle.
-- Mouse and touch play all white and black keys, including sharps and flats. Multi-touch is supported; dragging from one key to another changes pitch. Two octaves are shown on larger screens and one octave on phones.
-- The octave choice is intentionally limited to `1`–`7`, covering the practical piano register while keeping A–G playable as real MIDI notes.
-- **All notes off** stops any stuck notes immediately. These shortcuts are disabled when typing in input fields or selecting menu items.
+| Keys | Action |
+| --- | --- |
+| `A`–`G` | Play natural notes in the selected octave |
+| Hold `=` / `+`, then `A`–`G` | Play a sharp (one semitone higher) |
+| Hold `-`, then `A`–`G` | Play a flat (one semitone lower) |
+| `1`–`7` | Select octave (number row or numeric keypad) |
+| `[` / `]` | Shift octave down / up |
+| Hold `Space` | Sustain |
 
-The browser edition currently offers **Grand Piano only**. Violin and Alto Saxophone are deliberately greyed out and unavailable until each has a convincingly distinct timbre. Grand Piano uses custom procedural Web Audio synthesis rather than the Pi edition's FluidSynth + FluidR3 sound bank and supports polyphony. Sound quality, latency, and MIDI permissions depend on device and browser; please test with the intended speakers and controllers before an event or public performance.
+Shift is not necessary for `=`; numeric keypad `+` and `-` also work. The modifier must be held before the letter. If both modifiers are held, the last one pressed takes priority; releasing it restores the other. Each letter retains its MIDI pitch until released, even if the modifier or selected octave changes. For example, `=` + B in octave 4 plays B♯4 (C5); `-` + C plays C♭4 (B3). The note display preserves the chosen spelling. The on-screen indicators show the active accidental. Input shortcuts do not apply to editable controls or the analytics dialog. Space activates a focused non-piano button normally during keyboard navigation; click the instrument area to return to playing. All notes off clears the current performance and modifiers.
 
-## MIDI recording
+Mouse and touch play white and black keys directly, with multi-touch and glissando. Two octaves are shown on larger screens and one on phones. Grand Piano uses procedural Web Audio synthesis, not the Pi edition's FluidSynth + FluidR3 bank; sound and latency depend on device.
 
-Click **Record**, play the notes, then click **Stop** and **Export MIDI**. The exported `.mid` is a valid Standard MIDI File (format 0) with note on/off messages, sustain, and the General MIDI program change for Piano (0). This exports editable MIDI events, **not audio**. Timing resolution is 480 PPQ at 120 BPM. The file can be opened in compatible DAWs and music-notation tools; exact timbre depends on that program's synthesizer.
+## USB MIDI controllers
 
-## Mini practice
+The first two inputs are assigned Low and High, defaulting to C3 and C5 (relative to a C3 factory baseline, such as nanoKEY2). Adjust each octave, swap controllers, or turn off Independent octave ranges to play incoming pitches unchanged. Additional controllers keep their original pitches. Physical octave buttons on a controller work independently. MIDI note-off retains the original mapped pitch; no System Exclusive permission is requested.
 
-Choose from the public-domain melodies Twinkle, Twinkle, Little Star; Ode to Joy; or Frère Jacques. Play the displayed target note in order to advance. You can practice with either a computer keyboard, mouse/touch, or a MIDI controller. Practice progress is session-only.
+## Recording and practice
 
-## Deployment (GitHub Pages)
+Click **Record**, perform, then **Stop** and **Export MIDI**. The file is editable Standard MIDI File format 0, with note on/off messages, sustain and General MIDI Piano program 0, at 480 PPQ / 120 BPM. It contains notes and timing, not audio. Timbre depends on the playback synthesizer.
 
-No build step required. Commit this folder's **contents** as the root of a standalone `boxophone` repository, choose **Settings → Pages → Deploy from a branch → main / (root)**, and wait for Pages publication. The expected project site for a repository in the Buildiful GitHub organization is `https://buildiful.github.io/boxophone/` when project Pages is enabled. Alternatively, copy this entire folder into an existing Pages site as `/boxophone/`.
+Practice includes Twinkle, Twinkle, Little Star; Ode to Joy; and Frère Jacques. Play the displayed target in order. Practice progress is session-only.
 
-The footer’s GitHub link points to `https://github.com/Buildiful/boxophone`. Keep `.nojekyll`, and avoid placing the entire release ZIP itself in the public repository. Updating the application does not require running a Node build system.
+## Deployment
 
-### Brand assets
+No build step or dependencies are required. The repository root is the site root. Keep `.nojekyll` and the existing `assets/` directory, then publish from `main` / root in GitHub Pages. The official URL is https://buildiful.github.io/boxophone/.
 
-The application bundles the **official Buildiful® logo and unified favicon files**, supplied with the release, under `assets/`. Both `index.html` and `privacy.html` reference these shared brand assets with local `./assets/` paths. This ensures Boxophone uses the same Buildiful® tab icon as the other tools even when the homepage is unreachable. The separate yellow Boxophone promotional icon belongs only in announcement cards or the tool catalog; it is not an application favicon and is not bundled here. See `docs/BRAND_ASSETS.md`.
+Official Buildiful® logo and favicon files remain local; see `docs/BRAND_ASSETS.md`.
 
 ## Analytics and privacy
 
-The shared GA4 measurement ID `G-TG14RBXLTF` is configured with an **explicit opt-in** banner. Declining Analytics prevents `gtag.js` from loading. The browser stores the visitor's choice (and a timestamp) across paths on the same origin. With consent, only coarse interactions are tracked, never raw note sequences, recording content, or hardware identifiers. See [privacy.html](privacy.html) and `docs/QA_CHECKLIST.md`.
+Buildiful Analytics v2.1.0 uses the shared GA4 measurement ID `G-TG14RBXLTF`. It applies regional consent rules, respects GPC/DNT and prior explicit preferences, and requires affirmative consent if region detection fails. It is disabled on local previews. The original v1 explicit consent preference is migrated when no valid v2 preference exists. Privacy controls appear on the privacy page where applicable. No played notes, pitches, recording contents, MIDI controller names or user-supplied event parameters are intentionally sent. See [Privacy](privacy.html) and [Analytics](ANALYTICS.md).
 
 ## Project files
 
-- `index.html`, `styles.css` — responsive UI.
-- `src/audio.js` — custom Web Audio instrument synthesizer (no soundfont dependencies).
-- `src/midi.js` — multi-input Web MIDI access, note/CC mapping, hot-plug handling.
-- `src/recorder.js` — in-browser Standard MIDI File export.
-- `src/app.js` — UI, computer/touch controls, demo, practice.
-- `buildiful-analytics-consent.js` — permission-first GA4 integration.
-- `assets/` — official Buildiful® logo and favicon files (ICO, 16×16 PNG, 32×32 PNG, 180×180 Apple touch icon).
-- `privacy.html`, `LICENSE`, `TRADEMARKS.md`, `CONTRIBUTING.md`, `docs/QA_CHECKLIST.md` — public-release documents.
+- `index.html`, `styles.css` — responsive interface.
+- `src/app.js` — keyboard, touch, MIDI integration, recording and practice UI.
+- `src/audio.js`, `src/midi.js`, `src/recorder.js` — local audio engine, MIDI input and export.
+- `js/buildiful-analytics.js`, `js/analytics-legacy-migration.js` — analytics and prior consent migration.
+- `assets/` — official logo and favicons.
+- `tests/` — optional Node-based keyboard and analytics regression tests.
+- `privacy.html`, `LICENSE`, `TRADEMARKS.md`, `CONTRIBUTING.md`, `docs/QA_CHECKLIST.md` — public documentation.
 
 ## License
 
-The original source code is MIT licensed. The Buildiful® name, official logo, favicon artwork, and trademarks are excluded from this license. See `LICENSE` and `TRADEMARKS.md`.
+Original source code is MIT licensed. The Buildiful® name, official logo, favicon artwork and trademarks are excluded. See `LICENSE` and `TRADEMARKS.md`.
 
 Built by Buildiful®.
